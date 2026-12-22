@@ -1,0 +1,22 @@
+# Stronger-reinforcement variant for the go/no-go: more steps per turn, higher
+# LR, importance replay (rehearses the high-loss fact more) + heavier mix, to
+# test whether adapter-only recall emerges with more aggressive TTT.
+model:
+  load_in_4bit: false
+  max_seq_length: 384
+lora:
+  r: 32
+  lora_alpha: 64
+train:
+  optimizer: adamw
+  learning_rate: 0.0005
+  max_steps_per_update: 8
+generate:
+  max_prompt_tokens: 256
+replay:
+  policy: importance
+  mix_ratio: 0.5
+  importance_temperature: 2.0
+monitor:
+  enabled: true
+  frobenius_ceiling: 2000

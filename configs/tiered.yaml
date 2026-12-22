@@ -1,0 +1,21 @@
+# Two adapters per user: a scratch tier that starts clean every session, and a
+# durable one. Move what was learned with:
+#   unmind consolidate --user me --src_tier session --dst_tier default --cfg configs/tiered.yaml
+model:
+  name: HuggingFaceTB/SmolLM2-1.7B-Instruct
+  load_in_4bit: false
+  max_seq_length: 2048
+lora:
+  primary_tier: default
+  tiers:
+    default:
+      r: 16
+      train: {learning_rate: 1.0e-4}
+    session:
+      r: 8
+      lora_alpha: 16
+      auto_reset_on_load: true
+      train: {learning_rate: 5.0e-4, max_steps_per_update: 2}
+      replay: {policy: reservoir, buffer_size: 16}
+train:
+  optimizer: adamw

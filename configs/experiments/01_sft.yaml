@@ -1,0 +1,20 @@
+# Capacity-bearing empirical config for the Phase-1 go/no-go (the central bet).
+# Small context window + small prompt budget so the seeded fact is GENUINELY
+# evicted from the generation prompt after a few filler turns — making
+# hard_recall measure ADAPTER-ONLY recall (valid_adapter_only), not the old
+# artifact where the fact never left the window.
+model:
+  load_in_4bit: false   # MPS/CPU path; HF backend loads full precision
+  max_seq_length: 384
+lora:
+  r: 16
+  lora_alpha: 32
+train:
+  optimizer: adamw
+  learning_rate: 0.0002
+  max_steps_per_update: 4   # >=4 steps gives the fact a chance to encode (research agenda)
+generate:
+  max_prompt_tokens: 256    # evict oldest turns past this → fact falls out fast
+monitor:
+  enabled: true
+  frobenius_ceiling: 800    # flag runaway drift on the larger model

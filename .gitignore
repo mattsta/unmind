@@ -1,0 +1,40 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Tooling caches
+.ruff_cache/
+.pytest_cache/
+
+# Per-user runtime state (created by `unmind chat`, contains adapters + history)
+.unmind_state/
+
+# Test scratch — ephemeral artifacts produced by the test harness; survives only
+# when UNMIND_KEEP_SCRATCH=1 is set (for inspection/debugging)
+tests/.scratch/
+
+# Examples scratch — runnable scripts under examples/ write state here
+examples/.scratch/
+
+# Project scratch — ad-hoc analysis artifacts (audit output, manifests, etc.)
+.scratch/
+
+# Benchmark output from `unmind bench`. Runs cited in docs/RESULTS.md are copied
+# to docs/evidence/, which is tracked.
+runs/
+
+# OS and editor metadata
+.DS_Store
+.idea/
+.vscode/
+
+# Machine-specific agent settings
+.claude/settings.local.json
+CLAUDE.local.md

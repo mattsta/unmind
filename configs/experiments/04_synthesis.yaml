@@ -1,0 +1,27 @@
+# (query -> fact) synthesis experiment: each turn, distil the user statement
+# into probe-shaped (Q -> A) SFT pairs (fact = target) and train on them. The
+# direct test of whether per-user adapters can hold RETRIEVABLE facts where
+# plain SFT/NTP could not (docs/RESULTS.md "Mechanism").
+model:
+  load_in_4bit: false
+  max_seq_length: 384
+lora:
+  r: 16
+  lora_alpha: 32
+train:
+  optimizer: adamw
+  learning_rate: 0.0002
+  max_steps_per_update: 4
+  loss: sft           # synthesis pairs are SFT — the FACT is the response target
+generate:
+  max_prompt_tokens: 256
+synthesis:
+  enabled: true
+  max_pairs: 2
+  max_new_tokens: 96
+replay:
+  policy: importance
+  mix_ratio: 0.5
+monitor:
+  enabled: true
+  frobenius_ceiling: 1500

@@ -1,0 +1,11 @@
+# Arm A — synthesis-quality v2: verbatim-snap-or-drop answers + content-free
+# fallback (trains the user's LITERAL fact span as the target). async so synth
+# is off the user-facing path. vs the old run-4 (0.333) this should hold or lift
+# the multi-word recall because targets are now verbatim, not paraphrased.
+model: {load_in_4bit: false, max_seq_length: 384}
+lora: {r: 16, lora_alpha: 32}
+train: {optimizer: adamw, learning_rate: 0.0002, max_steps_per_update: 4}
+generate: {max_prompt_tokens: 256}
+synthesis: {enabled: true, require_async: false, max_pairs: 2, verbatim_answers: true, fallback_on_empty: true, pin_replay: false}
+replay: {policy: importance, mix_ratio: 0.5}
+monitor: {enabled: true, frobenius_ceiling: 1500}

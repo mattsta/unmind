@@ -1,0 +1,23 @@
+# Corrected-objective experiment: NTP over the whole turn so the user's stated
+# fact is a TRAINING TARGET (not masked prompt). Tests the docs/RESULTS.md
+# "Mechanism" hypothesis — does putting the fact in the target yield
+# adapter-only recall where SFT did not?
+model:
+  load_in_4bit: false
+  max_seq_length: 384
+lora:
+  r: 16
+  lora_alpha: 32
+train:
+  optimizer: adamw
+  learning_rate: 0.0002
+  max_steps_per_update: 4
+  loss: ntp          # <-- the change under test
+generate:
+  max_prompt_tokens: 256
+replay:
+  policy: importance
+  mix_ratio: 0.5
+monitor:
+  enabled: true
+  frobenius_ceiling: 1500

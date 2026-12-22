@@ -1,0 +1,34 @@
+# Recommended configuration for fact memory: the setup measured in docs/RESULTS.md. Runs on CUDA, Apple Silicon, or (slowly) CPU.
+#
+#   unmind chat  --user me --cfg configs/recall.yaml
+#   unmind bench --benchmarks hard_recall --seeds 2 --cfg configs/recall.yaml
+#
+# The two parts that matter:
+#   synthesis.enabled     turns each message into (question -> fact) training
+#                         pairs, so the fact is something the model learns to SAY
+#   synthesis.pin_replay  keeps rehearsing those pairs on later turns
+model:
+  name: HuggingFaceTB/SmolLM2-1.7B-Instruct
+  load_in_4bit: false
+  max_seq_length: 384       # deliberately small: benchmarks need facts to leave it
+lora:
+  r: 16
+  lora_alpha: 32
+train:
+  optimizer: adamw
+  learning_rate: 2.0e-4
+  max_steps_per_update: 4
+generate:
+  max_prompt_tokens: 256    # older turns are evicted beyond this
+  max_new_tokens: 48
+synthesis:
+  enabled: true
+  require_async: false      # accept the added latency; see docs/RUNBOOK.md for async
+  max_pairs: 2
+  pin_replay: true
+  replay_weight: 4.0
+replay:
+  policy: importance        # pin_replay only has an effect with this policy
+  mix_ratio: 0.5
+monitor:
+  frobenius_ceiling: 1500
